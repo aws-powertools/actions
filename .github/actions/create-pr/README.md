@@ -40,7 +40,6 @@ jobs:
         id: create-pr
         uses: your-org/actions/.github/actions/create-pr@main
         with:
-          files: "docs/README.md docs/CHANGELOG.md"
           temp_branch_prefix: "ci-docs"
           pull_request_title: "chore(docs): update documentation"
           github_token: ${{ secrets.GITHUB_TOKEN }}

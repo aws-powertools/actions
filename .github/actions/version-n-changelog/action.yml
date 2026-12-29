@@ -24,32 +24,32 @@ runs:
       shell: bash
       run: |
         # Install dependencies from the action's directory
-        npm ci --prefix ${{ github.action_path }}
+        npm ci --prefix "$GITHUB_ACTION_PATH"
     - name: Run bump-n-go
       id: bump-version
       shell: bash
+      env:
+        RELEASE_TYPE: ${{ inputs.release-type }}
+        DRY_RUN: ${{ inputs.dry-run }}
       run: |
         # Build CLI arguments
-        CMD_ARGS=""
-        
+        CMD_ARGS=()
+
         # Add release-type only if specified
-        if [[ -n "${{ inputs.release-type }}" && "${{ inputs.release-type }}" != "auto" ]]; then
-            CMD_ARGS="--type ${{ inputs.release-type }}"
+        if [[ -n "$RELEASE_TYPE" && "$RELEASE_TYPE" != "auto" ]]; then
+          CMD_ARGS+=(--type "$RELEASE_TYPE")
         fi
-        
+
         # Add dry-run flag if enabled
-        if [[ "${{ inputs.dry-run }}" == "true" ]]; then
-          if [[ -n "$CMD_ARGS" ]]; then
-            CMD_ARGS="$CMD_ARGS --dry-run"
-          else
-            CMD_ARGS="--dry-run"
-          fi
+        if [[ "$DRY_RUN" == "true" ]]; then
+          CMD_ARGS+=(--dry-run)
         fi
 
         # Add verbose flag if GitHub Actions is running with debug logging enabled
         if [[ -n "$RUNNER_DEBUG" ]]; then
-            CMD_ARGS="$CMD_ARGS --verbose"
+          CMD_ARGS+=(--verbose)
         fi
-        
-        # Run bump-n-go with the constructed arguments
-        npx bump-n-go $CMD_ARGS
+
+        # Run the locked version directly: npx resolves from the caller's directory,
+        # so it would download the latest version from npm instead
+        "$GITHUB_ACTION_PATH/node_modules/.bin/bump-n-go" "${CMD_ARGS[@]}"
