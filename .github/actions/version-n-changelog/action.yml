@@ -23,8 +23,8 @@ runs:
     - name: Setup dependencies
       shell: bash
       run: |
-        # Install dependencies from the action's directory
-        npm ci --prefix "$GITHUB_ACTION_PATH"
+        # The npm project lives outside .github because Dependabot can't update npm packages there
+        npm ci --prefix "$GITHUB_ACTION_PATH/../../../tools/version-n-changelog"
     - name: Run bump-n-go
       id: bump-version
       shell: bash
@@ -52,4 +52,4 @@ runs:
 
         # Run the locked version directly: npx resolves from the caller's directory,
         # so it would download the latest version from npm instead
-        "$GITHUB_ACTION_PATH/node_modules/.bin/bump-n-go" "${CMD_ARGS[@]}"
+        "$GITHUB_ACTION_PATH/../../../tools/version-n-changelog/node_modules/.bin/bump-n-go" "${CMD_ARGS[@]}"
